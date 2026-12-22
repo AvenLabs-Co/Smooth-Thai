@@ -12,15 +12,16 @@
 
 ## Thai | ไทย
 
-ฟอนต์ไทยนุ่มตา อ่านง่ายขึ้นด้วย **Caxton** (bundled) พร้อมฟอนต์ **Noto Sans Thai** ในตัว ลงมอดเดียวจบ ไม่ต้องลง Resource Pack เพิ่ม
+ฟอนต์ไทยนุ่มตา อ่านง่ายขึ้นด้วย **Caxton** (bundled) พร้อมฟอนต์ไทยให้เลือก **9 แบบ** ในตัว ลงมอดเดียวจบ ไม่ต้องลง Resource Pack เพิ่ม
 /
-Smoother, more readable Thai text for Minecraft — Caxton (SDF font rendering) and Noto Sans Thai bundled in one jar. No separate resource pack required.
+Smoother, more readable Thai text for Minecraft — Caxton (SDF font rendering) and nine selectable Thai fonts bundled in one jar. No separate resource pack required.
 
 ## ✨ Key Features
 
 | Feature | Description |
 |---------|-------------|
-| 🇹🇭 **Smooth Thai font** | Noto Sans Thai renders tone marks, vowels, and stacked glyphs cleanly |
+| 🇹🇭 **Smooth Thai fonts** | Nine bundled typefaces — Noto Sans Thai, Sarabun, Prompt, Kanit, IBM Plex Sans Thai, Mitr, Mali, K2D, Niramit |
+| 🎛️ **Pick it in-game** | Choose the font and its size from Video Settings, the Sodium config page, or the ModMenu screen — changes apply instantly |
 | 🔍 **Crisp rendering** | Caxton's SDF rasterizer keeps text sharp at every GUI scale |
 | 📦 **All-in-one** | Caxton embedded via Jar-in-Jar — install one jar only |
 | 🔀 **Any loader** | Fabric · Forge · NeoForge across supported Minecraft versions |
@@ -105,5 +106,5 @@ Smooth-Thai/
 
 <div align="center">
   <sub><b>Developed by <a href="https://github.com/AvenLabs-Co">Aven Labs</a></b></sub><br/>
-  <sub>Font: Noto Sans Thai (OFL) · Bundled mod: Caxton by flirora/Kyarei (MIT)</sub>
+  <sub>Fonts: Noto Sans Thai, Sarabun, Prompt, Kanit, IBM Plex Sans Thai, Mitr, Mali, K2D, Niramit (OFL) · Bundled mod: Caxton by flirora/Kyarei (MIT)</sub>
 </div>

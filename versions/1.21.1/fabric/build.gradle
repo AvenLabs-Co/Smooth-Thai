@@ -2,6 +2,14 @@ plugins {
     id 'multiloader-loader'
     id 'fabric-loom'
 }
+configurations {
+    // Resolved only to obtain the upstream Caxton jar. The jar that actually ships is a
+    // stripped-down copy produced by the `caxtonSlimJar` task further below.
+    caxtonUpstream {
+        canBeConsumed = false
+    }
+}
+
 dependencies {
     compileOnly('net.fabricmc:sponge-mixin:0.17.3+mixin.0.8.7')
     compileOnly(annotationProcessor('io.github.llamalad7:mixinextras-common:0.5.3'))
@@ -9,8 +17,98 @@ dependencies {
     mappings loom.officialMojangMappings()
     implementation("net.fabricmc:fabric-loader:${fabric_loader_version}")
     implementation("net.fabricmc.fabric-api:fabric-api:${fabric_version}")
-    modImplementation("maven.modrinth:k8iIgzXE:${caxton_version}-FABRIC")
-    include("maven.modrinth:k8iIgzXE:${caxton_version}-FABRIC")
+    caxtonUpstream("maven.modrinth:k8iIgzXE:${caxton_version}-FABRIC")
+    // Optional integration (not bundled): ModMenu exposes the options screen through the mods list.
+    //
+    // The Sodium config API (used to surface the slider in Sodium's / Reese's Sodium Options menus)
+    // is compiled against the minimal stubs in src/main/java/net/caffeinemc. Sodium 0.8.x ships a
+    // newer Fabric Loom than this project's (1.7.4), so Loom refuses to remap the real jar. The
+    // stubs match Sodium 0.8.15's signatures and are stripped from the jar below; the real classes
+    // come from Sodium at runtime.
+    modCompileOnly("maven.modrinth:modmenu:11.0.4")
+}
+
+// Caxton bundles binaries for several platforms plus two optional built-in font packs
+// (Inter and Open Sans). Together they account for ~2.5 MB of its ~4.7 MB jar, none of
+// which SmoothThai uses. Strip them before bundling so the shipped jar stays small.
+// Caxton is MIT-licensed — https://gitlab.com/Kyarei/caxton
+//
+// Caxton's Windows DLL also carries a ~900 KB COFF debug symbol table appended after its last
+// section (PointerToSymbolTable .. EOF). The OS loader ignores it, so truncating it — exactly
+// what `strip` does — is safe and saves another ~150 KB. The trailing symbol + string tables
+// were verified to end precisely at the file length, and the symbol pointers are zeroed so the
+// PE header stays consistent.
+def stripPeDebugSymbols = { byte[] data ->
+    def u32 = { int off ->
+        (data[off] & 0xff) | ((data[off + 1] & 0xff) << 8) | ((data[off + 2] & 0xff) << 16) | ((data[off + 3] & 0xff) << 24)
+    }
+    int pe = u32(0x3c)
+    if (pe <= 0 || pe + 20 > data.length) return data
+    int symPtr = u32(pe + 12)
+    int numSyms = u32(pe + 16)
+    if (symPtr <= 0 || numSyms <= 0 || symPtr >= data.length) return data
+    def out = java.util.Arrays.copyOf(data, symPtr)
+    for (int i = 12; i < 20; i++) out[pe + i] = 0
+    return out
+}
+
+def caxtonSlimJar = tasks.register('caxtonSlimJar', Jar) {
+    dependsOn configurations.caxtonUpstream
+    destinationDirectory = layout.buildDirectory.dir('caxton')
+    archiveFileName = "caxton-${caxton_version}-fabric.jar"
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    from({ zipTree(configurations.caxtonUpstream.singleFile) }) {
+        exclude 'natives/*linux*'
+        exclude 'natives/*apple*'
+        exclude 'natives/*freebsd*'
+        exclude 'resourcepacks/**'
+        exclude 'META-INF/MANIFEST.MF'
+    }
+    doLast {
+        def jar = archiveFile.get().asFile
+        def tmp = new File(jar.parentFile, jar.name + '.tmp')
+        def zin = new java.util.zip.ZipFile(jar)
+        try {
+            def zout = new java.util.zip.ZipOutputStream(new java.io.FileOutputStream(tmp))
+            try {
+                zin.entries().each { e ->
+                    zout.putNextEntry(new java.util.zip.ZipEntry(e.name))
+                    if (!e.isDirectory()) {
+                        byte[] bytes = zin.getInputStream(e).readAllBytes()
+                        if (e.name.startsWith('natives/') && e.name.endsWith('.dll')) {
+                            bytes = stripPeDebugSymbols(bytes)
+                        }
+                        zout.write(bytes)
+                    }
+                    zout.closeEntry()
+                }
+            } finally {
+                zout.close()
+            }
+        } finally {
+            zin.close()
+        }
+        java.nio.file.Files.move(tmp.toPath(), jar.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING)
+    }
+}
+
+// Bundle the stripped Caxton jar as a jar-in-jar. Loom's `include` cannot be used here: it only
+// accepts module components that carry capabilities, not plain files. Fabric's loader discovers
+// bundled mods simply by scanning META-INF/jars, so dropping the file in ourselves behaves the
+// same. SmoothThai only edits Caxton's font JSON and never links its classes, so there is no
+// compile-time dependency to keep either.
+tasks.named('remapJar', net.fabricmc.loom.task.RemapJarTask) {
+    from(caxtonSlimJar.flatMap { it.archiveFile }) {
+        into 'META-INF/jars'
+    }
+}
+
+// The Sodium API stubs are compile-only; never bundle them or they would shadow the real classes.
+tasks.named('jar', Jar) {
+    exclude 'net/caffeinemc/**'
+}
+tasks.named('sourcesJar', Jar) {
+    exclude 'net/caffeinemc/**'
 }
 
 loom {

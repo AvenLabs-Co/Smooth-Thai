@@ -1,0 +1,18 @@
+{
+    "options.smooththai.font_selection": "Thai Font",
+    "options.smooththai.font_selection.tooltip": "Choose the bundled Thai font. The resource packs reload automatically when applied.",
+    "options.smooththai.font_scale": "Thai Font Size",
+    "options.smooththai.font_scale.tooltip": "Adjusts the size of the bundled Thai font. The resource packs reload automatically when applied.",
+    "options.smooththai.group": "Thai Font",
+    "options.smooththai.page": "SmoothThai",
+    "options.smooththai.title": "SmoothThai",
+    "options.smooththai.font.noto_sans_thai": "Noto Sans Thai",
+    "options.smooththai.font.sarabun": "Sarabun",
+    "options.smooththai.font.prompt": "Prompt",
+    "options.smooththai.font.kanit": "Kanit",
+    "options.smooththai.font.ibm_plex_sans_thai": "IBM Plex Sans Thai",
+    "options.smooththai.font.mitr": "Mitr",
+    "options.smooththai.font.mali": "Mali",
+    "options.smooththai.font.k2d": "K2D",
+    "options.smooththai.font.niramit": "Niramit"
+}
