@@ -72,8 +72,8 @@ scripts/verify-artifacts.sh 26.3     # one version
 The script checks:
 
 - the expected jar exists for every loader;
-- Caxton is embedded in the jar (on 1.21.1 the jar instead must not contain Caxton or font
-  binaries, and must contain the 9 font previews plus `assets/smooththai/downloads.json`);
+- Caxton is embedded in the jar (on 1.20.1 and 1.21.1 the jar instead must not contain Caxton
+  or font binaries, and must contain the 9 font previews plus `assets/smooththai/downloads.json`);
 - the compiled `Constants.class` targets the expected Java version;
 - the project builds with the expected layout.
 
@@ -97,13 +97,14 @@ The artifact is `maven.modrinth:k8iIgzXE:<caxton_version>-<LOADER>`. The
 `caxton_version` value lives in each version's `gradle.properties`, for example
 `1.2.0-alpha.3+26.3`.
 
-Fabric and NeoForge bundle Caxton through the loaders' normal nested-jar
-mechanisms. Forge 1.20.1 resolves the jar from Maven and copies it into
-`META-INF/jarjar` during `processResources`; no binary is committed.
+26.3 bundles Caxton through the loader's normal nested-jar mechanism. The 1.20.1 and 1.21.1
+builds download Caxton on demand instead (see below); no binary is committed for them.
+Their mixins live under `versions/<mc>/common/src/main/java/com/smooththai/mixin1201` (1.20.1,
+compiled with MixinGradle for a Forge refmap) or `com/smooththai/mixin` (1.21.1, Loom refmap).
 
-### On-demand downloads (1.21.1)
+### On-demand downloads (1.20.1 and 1.21.1)
 
-The 1.21.1 build is small: it bundles 9 PNG font previews
+The 1.20.1 and 1.21.1 builds are small: they bundle 9 PNG font previews
 (`assets/smooththai/textures/font_preview/`) and a manifest
 (`assets/smooththai/downloads.json` with SHA-256 checksums), but no `.ttf` fonts and no
 Caxton jar. Fonts and Caxton are fetched at runtime from this repository's `main` branch:

@@ -9,8 +9,22 @@ dependencies {
     mappings loom.officialMojangMappings()
     implementation("net.fabricmc:fabric-loader:${fabric_loader_version}")
     implementation("net.fabricmc.fabric-api:fabric-api:${fabric_version}")
-    modImplementation("maven.modrinth:k8iIgzXE:${caxton_version}-FABRIC")
-    include("maven.modrinth:k8iIgzXE:${caxton_version}-FABRIC")
+    // Optional integration (not bundled): ModMenu exposes the options screen through the mods list.
+    modCompileOnly("maven.modrinth:modmenu:7.2.2")
+}
+
+// Fonts and Caxton are downloaded on demand in this version (see FontRepository and
+// CaxtonManager); do not package the shared font binaries.
+processResources {
+    exclude 'assets/minecraft/font/*.ttf'
+    exclude 'assets/minecraft/textures/font/*.ttf'
+    exclude 'assets/minecraft/textures/font/*.ttf.json'
+}
+
+tasks.named('sourcesJar', Jar) {
+    exclude 'assets/minecraft/font/*.ttf'
+    exclude 'assets/minecraft/textures/font/*.ttf'
+    exclude 'assets/minecraft/textures/font/*.ttf.json'
 }
 
 loom {

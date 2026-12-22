@@ -51,17 +51,17 @@ for version_dir in "$versions_dir"/*/; do
         fi
         pass "$loader jar exists"
 
-        if [[ "$mc_version" == "1.21.1" ]]; then
-            # 1.21.1 ships font previews and downloads fonts + Caxton on demand instead of
-            # bundling them, keeping the jar small.
+        if [[ "$mc_version" == "1.21.1" || "$mc_version" == "1.20.1" ]]; then
+            # 1.20.1 and 1.21.1 ship font previews and download fonts + Caxton on demand instead
+            # of bundling them, keeping the jar small.
             listing="$(unzip -Z1 "$jar")"
             if grep -Eq '^META-INF/(jars|jarjar)/.*(caxton|k8iIgzXE).*\.jar$' <<<"$listing"; then
-                fail "$loader must not bundle Caxton on 1.21.1 (downloaded on demand)"
+                fail "$loader must not bundle Caxton on $mc_version (downloaded on demand)"
             else
                 pass "$loader does not bundle Caxton (on-demand download)"
             fi
             if grep -Eq '\.ttf$' <<<"$listing"; then
-                fail "$loader must not bundle font files on 1.21.1 (downloaded on demand)"
+                fail "$loader must not bundle font files on $mc_version (downloaded on demand)"
             else
                 pass "$loader does not bundle font binaries (on-demand download)"
             fi

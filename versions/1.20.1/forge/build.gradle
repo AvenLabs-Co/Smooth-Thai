@@ -1,6 +1,12 @@
 plugins {
     id 'multiloader-loader'
     id 'net.minecraftforge.gradle'
+    id 'org.spongepowered.mixin' version '0.7-SNAPSHOT'
+}
+
+mixin {
+    add sourceSets.main, 'smooththai.refmap.json'
+    config 'smooththai.mixins.json'
 }
 
 minecraft {
@@ -27,22 +33,38 @@ minecraft {
     }
 }
 
-configurations {
-    caxtonJar
-}
-
 dependencies {
     compileOnly('net.fabricmc:sponge-mixin:0.13.2+mixin.0.8.5')
     compileOnly(annotationProcessor('io.github.llamalad7:mixinextras-common:0.3.5'))
+    annotationProcessor('org.spongepowered:mixin:0.8.5:processor')
     minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
-    caxtonJar("maven.modrinth:k8iIgzXE:${caxton_version}-FORGE")
-    implementation fg.deobf("maven.modrinth:k8iIgzXE:${caxton_version}-FORGE")
 }
 
+def compileJavaTask = tasks.named('compileJava', JavaCompile)
+def mixinMappingsFile = compileJavaTask.map { it.ext.outTsrgFile }
+
+tasks.matching { it.name in ['reobfJar', 'reobfJarJar'] }.configureEach {
+    dependsOn(compileJavaTask)
+    extraMappings.from(mixinMappingsFile)
+}
+
+// Fonts and Caxton are downloaded on demand in this version (see FontRepository and
+// CaxtonManager); do not package the shared font binaries.
 processResources {
-    from(configurations.caxtonJar) {
-        rename { "caxton-${caxton_version}-FORGE.jar" }
-        into 'META-INF/jarjar'
+    exclude 'assets/minecraft/font/*.ttf'
+    exclude 'assets/minecraft/textures/font/*.ttf'
+    exclude 'assets/minecraft/textures/font/*.ttf.json'
+}
+
+tasks.named('sourcesJar', Jar) {
+    exclude 'assets/minecraft/font/*.ttf'
+    exclude 'assets/minecraft/textures/font/*.ttf'
+    exclude 'assets/minecraft/textures/font/*.ttf.json'
+}
+
+jar {
+    manifest {
+        attributes('MixinConfigs': 'smooththai.mixins.json')
     }
 }
 
@@ -56,7 +78,7 @@ def loaderAttribute = Attribute.of('io.github.mcgradleconventions.loader', Strin
     }
 }
 sourceSets.configureEach {
-    [it.compileClasspathConfigurationName, it.runtimeClasspathConfigurationName].each { variant ->
+    [it.compileClasspathConfigurationName, it.runtimeClasspathConfigurationName].each { variant->
         configurations.named(variant) {
             attributes {
                 attribute(loaderAttribute, 'forge')

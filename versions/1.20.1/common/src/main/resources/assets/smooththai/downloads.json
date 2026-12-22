@@ -1,0 +1,80 @@
+{
+  "font_base_url": "https://raw.githubusercontent.com/AvenLabs-Co/Smooth-Thai/main/shared/resources/assets/minecraft/font/",
+  "caxton_base_url": "https://raw.githubusercontent.com/AvenLabs-Co/Smooth-Thai/main/dist/caxton/",
+  "caxton_tech_json": {
+    "tech": "msdf",
+    "shrinkage": 32.0,
+    "margin": 4,
+    "range": 4,
+    "invert": null
+  },
+  "fonts": [
+    {
+      "id": "noto_sans_thai",
+      "file": "noto_sans_thai.ttf",
+      "size": 47788,
+      "sha256": "25cd8bbabf5e3f6902d310b9eba89f0c9ab19e9bd781751d120842a6402fb77f"
+    },
+    {
+      "id": "sarabun",
+      "file": "sarabun.ttf",
+      "size": 62864,
+      "sha256": "fee8d76d4d335a079a4de062124da3cdaaa426486b6ce16ef4c0f0b9c6e389df"
+    },
+    {
+      "id": "prompt",
+      "file": "prompt.ttf",
+      "size": 74836,
+      "sha256": "7c260c9b9901642476337997550057d947f581ab34d0cfb1a5de86cf693e1cf6"
+    },
+    {
+      "id": "kanit",
+      "file": "kanit.ttf",
+      "size": 61052,
+      "sha256": "5c1b237f5fdde8a8988b927b5e8ed5efd52a63b2f1f0737cedd4c8d8286e7727"
+    },
+    {
+      "id": "ibm_plex_sans_thai",
+      "file": "ibm_plex_sans_thai.ttf",
+      "size": 60388,
+      "sha256": "d0772e2413a63503b7d909e05dabe2a9e95f717e6f371ccc49425bc81a61342b"
+    },
+    {
+      "id": "mitr",
+      "file": "mitr.ttf",
+      "size": 94508,
+      "sha256": "47fdbcbd49857fd0b407bb9bf46ed3cff1f2bdc109d5c49d43246b07fd105d27"
+    },
+    {
+      "id": "mali",
+      "file": "mali.ttf",
+      "size": 81892,
+      "sha256": "1573ee618664b101108ee59e885edb580dccd6cd76ca824fd22a0afc747bcb7e"
+    },
+    {
+      "id": "k2d",
+      "file": "k2d.ttf",
+      "size": 71500,
+      "sha256": "7e3fac056b6b0fbd8d2e0164bb23a8d134ce5232b2618b8867ddd70289cf4abc"
+    },
+    {
+      "id": "niramit",
+      "file": "niramit.ttf",
+      "size": 69628,
+      "sha256": "0f8f3d78b7e4f64ffc41ae0c2b0e2376a08b98d5986ae2656a5ddd4b0e988579"
+    }
+  ],
+  "caxton": {
+    "version": "0.6.4+1.20.1",
+    "fabric": {
+      "file": "caxton-0.6.4+1.20.1-FABRIC.jar",
+      "size": 4769630,
+      "sha256": "68164ceafeed6169d6f588910d8bfbbfb569134c0a283015c50660501eaefbf7"
+    },
+    "forge": {
+      "file": "caxton-0.6.4+1.20.1-FORGE.jar",
+      "size": 4710348,
+      "sha256": "19a3e50a858a2c131c1f6d587c88573f0b113f3f281db7c0ae96336b3f07a53f"
+    }
+  }
+}

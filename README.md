@@ -13,19 +13,19 @@
 ## Thai | ไทย
 
 ฟอนต์ไทยนุ่มตา อ่านง่ายขึ้นด้วย **Caxton** (SDF font rendering) พร้อมฟอนต์ไทยให้เลือก **9 แบบ** ไม่ต้องลง Resource Pack เพิ่ม
-บน **1.21.1** มอดมีภาพตัวอย่างฟอนต์มาให้ดูในเกม ส่วนไฟล์ฟอนต์และ Caxton จะดาวน์โหลดมาเก็บในเครื่องเมื่อเลือกใช้ครั้งแรก (ประหยัดพื้นที่มอด) — เวอร์ชันอื่นยังรวมฟอนต์และ Caxton มาในตัว
+บน **1.20.1 และ 1.21.1** มอดมีภาพตัวอย่างฟอนต์มาให้ดูในเกม ส่วนไฟล์ฟอนต์และ Caxton จะดาวน์โหลดมาเก็บในเครื่องเมื่อเลือกใช้ครั้งแรก (ประหยัดพื้นที่มอด) — เวอร์ชัน 26.3 ยังรวมฟอนต์และ Caxton มาในตัว
 /
 Smoother, more readable Thai text for Minecraft — Caxton (SDF font rendering) and nine selectable Thai fonts. No separate resource pack required.
-On **1.21.1** the mod bundles small preview images and downloads the chosen font (and Caxton) on demand, keeping the jar small; other versions still bundle fonts and Caxton.
+On **1.20.1 and 1.21.1** the mod bundles small preview images and downloads the chosen font (and Caxton) on demand, keeping the jar small; 26.3 still bundles fonts and Caxton.
 
 ## ✨ Key Features
 
 | Feature | Description |
 |---------|-------------|
 | 🇹🇭 **Smooth Thai fonts** | Nine typefaces — Noto Sans Thai, Sarabun, Prompt, Kanit, IBM Plex Sans Thai, Mitr, Mali, K2D, Niramit |
-| 🎛️ **Pick it in-game** | Choose the font and its size from Video Settings, the Sodium config page, or the ModMenu / NeoForge config screen — changes apply instantly |
+| 🎛️ **Pick it in-game** | Choose the font and its size from the SmoothThai entry on the Options screen, Video Settings, the ModMenu / Forge / NeoForge config screen (and Sodium on 1.21.1) — changes apply instantly |
 | 🔍 **Crisp rendering** | Caxton's SDF rasterizer keeps text sharp at every GUI scale |
-| 📦 **Small download (1.21.1)** | Font previews ship in the jar; the selected font and Caxton are fetched on demand into `config/smooththai/fonts/` and `mods/` (Caxton asks for a restart). Caxton is embedded via Jar-in-Jar on 1.20.1 / 26.3 |
+| 📦 **Small download (1.20.1 / 1.21.1)** | Font previews ship in the jar; the selected font and Caxton are fetched on demand into `config/smooththai/fonts/` and `mods/` (Caxton asks for a restart). Caxton is embedded via Jar-in-Jar on 26.3 |
 | 🔀 **Any loader** | Fabric · Forge · NeoForge across supported Minecraft versions |
 
 ## 🎮 Supported
@@ -46,7 +46,7 @@ On **1.21.1** the mod bundles small preview images and downloads the chosen font
 
 > ⚠️ **Client-side only** — install on the client. Do not put it on a dedicated server (the Caxton font engine is client-only).
 >
-> ℹ️ **1.21.1 downloads:** font files and Caxton are fetched from this repository's `main` branch (`shared/resources/assets/minecraft/font/` and `dist/caxton/`). The chosen font is saved under `config/smooththai/fonts/` and Caxton under `mods/`; until Caxton is installed after a restart, the game falls back to vanilla TrueType rendering without crashing. On first launch SmoothThai also auto-downloads the matching Caxton jar to `mods/` and shows a restart toast (can be disabled via `caxton=false` in `config/smooththai.json`).
+> ℹ️ **1.20.1 / 1.21.1 downloads:** font files and Caxton are fetched from this repository's `main` branch (`shared/resources/assets/minecraft/font/` and `dist/caxton/`). The chosen font is saved under `config/smooththai/fonts/` and Caxton under `mods/`; until Caxton is installed after a restart, the game falls back to vanilla TrueType rendering without crashing. On first launch SmoothThai also auto-downloads the matching Caxton jar to `mods/` and shows a restart toast (can be disabled via `caxton=false` in `config/smooththai.json`).
 
 ```text
 mods/

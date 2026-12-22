@@ -5,16 +5,23 @@
     "name": "${mod_name}",
     "description": "${description}",
     "authors": ["${mod_author}"],
+    "contributors": ["Caxton by +merlan #flirora (Kyarei), MIT \u2014 https://gitlab.com/Kyarei/caxton"],
     "license": "${license}",
     "icon": "smooththai.png",
     "environment": "client",
-    "entrypoints": {"main": ["com.smooththai.fabric.SmoothThaiFabric"]},
+    "entrypoints": {
+        "main": ["com.smooththai.fabric.SmoothThaiFabric"],
+        "client": ["com.smooththai.fabric.SmoothThaiFabricClient"],
+        "modmenu": ["com.smooththai.fabric.SmoothThaiModMenu"]
+    },
+    "mixins": ["smooththai.mixins.json"],
     "depends": {
         "fabricloader": ">=${fabric_loader_version}",
         "fabric-api": "*",
         "minecraft": "~${minecraft_version}",
         "java": ">=${java_version}"
+    },
+    "recommends": {
+        "modmenu": "*"
     }
 }
-
-
