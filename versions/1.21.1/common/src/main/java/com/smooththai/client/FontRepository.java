@@ -34,6 +34,7 @@ public final class FontRepository {
     private static final Map<String, CompletableFuture<Boolean>> IN_FLIGHT = new ConcurrentHashMap<>();
     private static final Map<String, String> ERRORS = new ConcurrentHashMap<>();
     private static final Set<String> INSTALLED = ConcurrentHashMap.newKeySet();
+    private static volatile boolean pendingReload;
 
     private FontRepository() {
     }
@@ -168,6 +169,9 @@ public final class FontRepository {
                 } catch (Exception e) {
                     ERRORS.put(id, e.getMessage() != null ? e.getMessage() : e.getClass().getSimpleName());
                     Constants.LOG.warn("SmoothThai: could not download font {}: {}", id, e.toString());
+                    if (id.equals(SmoothThaiConfig.getFont())) {
+                        notifyFailed();
+                    }
                 } finally {
                     IN_FLIGHT.remove(id, future);
                     future.complete(ok);
@@ -184,10 +188,41 @@ public final class FontRepository {
         if (!id.equals(SmoothThaiConfig.getFont())) {
             return;
         }
+        // Called from the download thread; the client tick hook performs the actual reload on the
+        // render thread once the startup loading overlay is gone.
+        pendingReload = true;
+    }
+
+    private static void notifyFailed() {
         Minecraft minecraft = Minecraft.getInstance();
-        if (minecraft != null) {
-            minecraft.execute(minecraft::reloadResourcePacks);
+        if (minecraft == null) {
+            return;
         }
+        minecraft.execute(() -> {
+            try {
+                net.minecraft.client.gui.components.toasts.SystemToast.add(minecraft.getToasts(),
+                        net.minecraft.client.gui.components.toasts.SystemToast.SystemToastId.PERIODIC_NOTIFICATION,
+                        net.minecraft.network.chat.Component.translatable("message.smooththai.font_failed.title"),
+                        net.minecraft.network.chat.Component.translatable("message.smooththai.font_failed"));
+            } catch (Exception e) {
+                Constants.LOG.warn("SmoothThai: could not show the font download failure toast", e);
+            }
+        });
+    }
+
+    /**
+     * Called every client tick on the render thread. Applies a downloaded/selected font as soon as
+     * no loading overlay is active (reloading resources during startup would be lost).
+     */
+    public static void tickPendingReload(Minecraft minecraft) {
+        if (!pendingReload || minecraft == null) {
+            return;
+        }
+        if (minecraft.getOverlay() != null) {
+            return;
+        }
+        pendingReload = false;
+        minecraft.reloadResourcePacks();
     }
 
     /**

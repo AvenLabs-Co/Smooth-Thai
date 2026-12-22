@@ -80,12 +80,12 @@ and [`docs/adding-a-version.md`](docs/adding-a-version.md) when adding another M
 <!-- artifacts:start -->
 | Minecraft | Loader | Output |
 |-----------|--------|--------|
-| 1.20.1 | Fabric | `SmoothThai-1.20.1-fabric-0.1.1.jar` |
-| 1.20.1 | Forge | `SmoothThai-1.20.1-forge-0.1.1.jar` |
-| 1.21.1 | Fabric | `SmoothThai-1.21.1-fabric-0.1.1.jar` |
-| 1.21.1 | NeoForge | `SmoothThai-1.21.1-neoforge-0.1.1.jar` |
-| 26.3 | Fabric | `SmoothThai-26.3-fabric-0.1.2.jar` |
-| 26.3 | NeoForge | `SmoothThai-26.3-neoforge-0.1.2.jar` |
+| 1.20.1 | Fabric | `SmoothThai-1.20.1-fabric-0.1.3.jar` |
+| 1.20.1 | Forge | `SmoothThai-1.20.1-forge-0.1.3.jar` |
+| 1.21.1 | Fabric | `SmoothThai-1.21.1-fabric-0.1.3.jar` |
+| 1.21.1 | NeoForge | `SmoothThai-1.21.1-neoforge-0.1.3.jar` |
+| 26.3 | Fabric | `SmoothThai-26.3-fabric-0.1.3.jar` |
+| 26.3 | NeoForge | `SmoothThai-26.3-neoforge-0.1.3.jar` |
 <!-- artifacts:end -->
 
 ## 📂 Project layout

@@ -35,5 +35,7 @@
     "message.smooththai.caxton_installed.title": "SmoothThai",
     "message.smooththai.caxton_installed": "ดาวน์โหลด Caxton ลงโฟลเดอร์ mods แล้ว — กรุณารีสตาร์ท Minecraft เพื่อเปิดใช้งาน",
     "message.smooththai.caxton_failed.title": "SmoothThai",
-    "message.smooththai.caxton_failed": "ดาวน์โหลด Caxton ไม่สำเร็จ — เปิดการตั้งค่า SmoothThai เพื่อลองอีกครั้ง"
+    "message.smooththai.caxton_failed": "ดาวน์โหลด Caxton ไม่สำเร็จ — เปิดการตั้งค่า SmoothThai เพื่อลองอีกครั้ง",
+    "message.smooththai.font_failed.title": "SmoothThai",
+    "message.smooththai.font_failed": "ดาวน์โหลดฟอนต์ไทยไม่สำเร็จ — เปิดการตั้งค่า SmoothThai เพื่อลองอีกครั้ง"
 }

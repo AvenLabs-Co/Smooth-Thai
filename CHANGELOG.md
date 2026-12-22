@@ -2,11 +2,12 @@
 
 All notable changes to SmoothThai are recorded here.
 
-## Unreleased
+## 0.1.3
 
 - Bundle nine selectable Thai fonts — Noto Sans Thai, Sarabun, Prompt, Kanit, IBM Plex Sans Thai, Mitr, Mali, K2D, and Niramit — each subset to the glyphs the game uses.
 - Add a Thai Font picker and a Thai Font Size slider to the Video Settings screen (1.21.1).
 - Expose the font and size options in the Sodium / Reese's Sodium Options config page and the ModMenu config screen.
+- Fix Thai vowels and tone marks rendering in the wrong position or disappearing with Noto Sans Thai.
 
 ## 0.1.2
 

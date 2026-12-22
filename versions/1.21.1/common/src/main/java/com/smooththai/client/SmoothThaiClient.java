@@ -1,6 +1,7 @@
 package com.smooththai.client;
 
 import com.smooththai.config.SmoothThaiConfig;
+import net.minecraft.client.Minecraft;
 
 /**
  * Client-side bootstrap shared by the Fabric and NeoForge entrypoints.
@@ -35,15 +36,21 @@ public final class SmoothThaiClient {
     /**
      * Called on every client tick by the loader-specific entrypoint. On the first tick the game
      * directory and toast manager exist, so this is a safe place to kick off the optional
-     * background Caxton download.
+     * background Caxton download and to fetch the currently selected font if it is missing (the
+     * default font is therefore available on a fresh install without opening the settings).
      */
     public static void onClientTick() {
-        if (clientTickSeen) {
-            return;
+        Minecraft minecraft = Minecraft.getInstance();
+        if (!clientTickSeen) {
+            clientTickSeen = true;
+            String selected = SmoothThaiConfig.getFont();
+            if (!FontRepository.isInstalled(selected)) {
+                FontRepository.downloadAsync(selected);
+            }
+            if (SmoothThaiConfig.isCaxtonEnabled()) {
+                CaxtonManager.autoInstallIfNeeded();
+            }
         }
-        clientTickSeen = true;
-        if (SmoothThaiConfig.isCaxtonEnabled()) {
-            CaxtonManager.autoInstallIfNeeded();
-        }
+        FontRepository.tickPendingReload(minecraft);
     }
 }
