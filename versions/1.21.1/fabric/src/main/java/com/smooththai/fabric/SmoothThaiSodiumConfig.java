@@ -1,6 +1,7 @@
 package com.smooththai.fabric;
 
 import com.smooththai.Constants;
+import com.smooththai.client.FontRepository;
 import com.smooththai.config.SmoothThaiConfig;
 import net.caffeinemc.mods.sodium.api.config.ConfigEntryPoint;
 import net.caffeinemc.mods.sodium.api.config.structure.ConfigBuilder;
@@ -73,6 +74,12 @@ public class SmoothThaiSodiumConfig implements ConfigEntryPoint {
 
     private static void applyFont(int index) {
         SmoothThaiConfig.setFontIndex(index);
+        String id = SmoothThaiConfig.getFont();
+        if (!FontRepository.isInstalled(id)) {
+            // Selecting a font in Sodium's options also downloads it on demand; the repository
+            // reloads the resource packs once the download finishes.
+            FontRepository.downloadAsync(id);
+        }
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft != null) {
             minecraft.reloadResourcePacks();

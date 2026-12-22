@@ -11,6 +11,7 @@
     "environment": "client",
     "entrypoints": {
         "main": ["com.smooththai.fabric.SmoothThaiFabric"],
+        "client": ["com.smooththai.fabric.SmoothThaiFabricClient"],
         "modmenu": ["com.smooththai.fabric.SmoothThaiModMenu"],
         "sodium:config_api_user": ["com.smooththai.fabric.SmoothThaiSodiumConfig"]
     },

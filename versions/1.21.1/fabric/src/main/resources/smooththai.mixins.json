@@ -4,6 +4,8 @@
     "package": "com.smooththai.mixin",
     "compatibilityLevel": "JAVA_21",
     "client": [
+        "LocalFontResourceMixin",
+        "MinecraftClientMixin",
         "MultiPackResourceManagerMixin",
         "OptionsSubScreenAccessor",
         "VideoSettingsScreenMixin"

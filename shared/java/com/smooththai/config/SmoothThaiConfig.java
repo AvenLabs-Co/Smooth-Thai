@@ -15,16 +15,16 @@ import java.nio.file.Path;
 import java.util.List;
 
 /**
- * Simple JSON-backed config for SmoothThai. Stores the Thai font scale multiplier and the
- * selected bundled font; both are applied to {@code minecraft:font/default.json} at resource
- * load time.
+ * Simple JSON-backed config for SmoothThai. Stores the Thai font scale multiplier, the selected
+ * font, and whether Caxton should be installed automatically; the font settings are applied to
+ * {@code minecraft:font/default.json} at resource load time.
  */
 public final class SmoothThaiConfig {
 
     public static final double MIN_FONT_SCALE = 0.5;
     public static final double MAX_FONT_SCALE = 2.0;
 
-    /** Bundled Thai fonts, in the order they are offered in the settings UI. */
+    /** Thai fonts, in the order they are offered in the settings UI. */
     public static final List<String> FONTS = List.of(
             "noto_sans_thai", "sarabun", "prompt", "kanit", "ibm_plex_sans_thai",
             "mitr", "mali", "k2d", "niramit");
@@ -33,13 +33,34 @@ public final class SmoothThaiConfig {
     private static final double DEFAULT_FONT_SCALE = 1.0;
     private static final String FONT_SCALE_KEY = "font_scale";
     private static final String FONT_KEY = "font";
+    private static final String CAXTON_KEY = "caxton";
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 
     private static boolean loaded;
     private static double fontScale = DEFAULT_FONT_SCALE;
     private static String font = DEFAULT_FONT;
+    private static boolean caxtonEnabled = true;
+    private static volatile FontAvailability fontAvailability = fileName -> true;
 
     private SmoothThaiConfig() {
+    }
+
+    /**
+     * Lets a version-specific layer (currently 1.21.1, where fonts are downloaded on demand)
+     * tell the shared font-rewriting mixin whether the selected font file is actually available.
+     * Other versions keep the default of always being available.
+     */
+    @FunctionalInterface
+    public interface FontAvailability {
+        boolean isAvailable(String fileName);
+    }
+
+    public static void setFontAvailability(FontAvailability availability) {
+        fontAvailability = availability != null ? availability : fileName -> true;
+    }
+
+    public static boolean isFontFileAvailable(String fileName) {
+        return fontAvailability.isAvailable(fileName);
     }
 
     public static synchronized double getFontScale() {
@@ -61,6 +82,18 @@ public final class SmoothThaiConfig {
     public static synchronized void setFont(String id) {
         loaded = true;
         font = normalizeFont(id);
+        save();
+    }
+
+    /** Whether SmoothThai may download Caxton into {@code mods/} automatically. */
+    public static synchronized boolean isCaxtonEnabled() {
+        ensureLoaded();
+        return caxtonEnabled;
+    }
+
+    public static synchronized void setCaxtonEnabled(boolean enabled) {
+        loaded = true;
+        caxtonEnabled = enabled;
         save();
     }
 
@@ -123,6 +156,9 @@ public final class SmoothThaiConfig {
             if (json.has(FONT_KEY)) {
                 font = normalizeFont(json.get(FONT_KEY).getAsString());
             }
+            if (json.has(CAXTON_KEY)) {
+                caxtonEnabled = json.get(CAXTON_KEY).getAsBoolean();
+            }
         } catch (Exception e) {
             Constants.LOG.warn("SmoothThai: could not read config {}, using defaults", file, e);
         }
@@ -138,6 +174,7 @@ public final class SmoothThaiConfig {
             JsonObject json = new JsonObject();
             json.addProperty(FONT_SCALE_KEY, fontScale);
             json.addProperty(FONT_KEY, font);
+            json.addProperty(CAXTON_KEY, caxtonEnabled);
             Files.writeString(file, GSON.toJson(json), StandardCharsets.UTF_8);
         } catch (IOException e) {
             Constants.LOG.warn("SmoothThai: could not save config {}", file, e);

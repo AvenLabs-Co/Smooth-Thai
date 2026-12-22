@@ -51,22 +51,44 @@ for version_dir in "$versions_dir"/*/; do
         fi
         pass "$loader jar exists"
 
-        case "$loader" in
-            fabric)
-                if unzip -Z1 "$jar" | grep -Eq '^META-INF/jars/.*(caxton|k8iIgzXE).*\.jar$'; then
-                    pass "$loader bundles Caxton"
-                else
-                    fail "$loader does not bundle Caxton"
-                fi
-                ;;
-            *)
-                if unzip -Z1 "$jar" | grep -Eq '^META-INF/jarjar/.*(caxton|k8iIgzXE).*\.jar$'; then
-                    pass "$loader bundles Caxton"
-                else
-                    fail "$loader does not bundle Caxton"
-                fi
-                ;;
-        esac
+        if [[ "$mc_version" == "1.21.1" ]]; then
+            # 1.21.1 ships font previews and downloads fonts + Caxton on demand instead of
+            # bundling them, keeping the jar small.
+            listing="$(unzip -Z1 "$jar")"
+            if grep -Eq '^META-INF/(jars|jarjar)/.*(caxton|k8iIgzXE).*\.jar$' <<<"$listing"; then
+                fail "$loader must not bundle Caxton on 1.21.1 (downloaded on demand)"
+            else
+                pass "$loader does not bundle Caxton (on-demand download)"
+            fi
+            if grep -Eq '\.ttf$' <<<"$listing"; then
+                fail "$loader must not bundle font files on 1.21.1 (downloaded on demand)"
+            else
+                pass "$loader does not bundle font binaries (on-demand download)"
+            fi
+            preview_count="$(grep -Ec '^assets/smooththai/textures/font_preview/[^/]+\.png$' <<<"$listing" || true)"
+            if [[ "$preview_count" -eq 9 ]] && grep -Fq 'assets/smooththai/downloads.json' <<<"$listing"; then
+                pass "$loader bundles 9 font previews and the download manifest"
+            else
+                fail "$loader is missing font previews (found $preview_count) or downloads.json"
+            fi
+        else
+            case "$loader" in
+                fabric)
+                    if unzip -Z1 "$jar" | grep -Eq '^META-INF/jars/.*(caxton|k8iIgzXE).*\.jar$'; then
+                        pass "$loader bundles Caxton"
+                    else
+                        fail "$loader does not bundle Caxton"
+                    fi
+                    ;;
+                *)
+                    if unzip -Z1 "$jar" | grep -Eq '^META-INF/jarjar/.*(caxton|k8iIgzXE).*\.jar$'; then
+                        pass "$loader bundles Caxton"
+                    else
+                        fail "$loader does not bundle Caxton"
+                    fi
+                    ;;
+            esac
+        fi
 
         if [[ -n "$expected_major" ]]; then
             actual_major="$(unzip -p "$jar" com/smooththai/Constants.class | od -An -t u1 -j 6 -N 2 | awk '{print $1 * 256 + $2}')"

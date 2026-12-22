@@ -55,13 +55,17 @@ public class MultiPackResourceManagerMixin {
 
         double scale = SmoothThaiConfig.getFontScale();
         String fileName = SmoothThaiConfig.fontFile();
+        // Versions with on-demand fonts report the selected font as unavailable until it has been
+        // downloaded. In that case keep the vanilla fallback providers and drop the custom ones,
+        // so the game renders with the vanilla font instead of logging a failed font load.
+        String availableFile = SmoothThaiConfig.isFontFileAvailable(fileName) ? fileName : null;
         for (Resource resource : stack) {
             byte[] original = readAll(resource);
             if (original == null || indexOf(original, FONT_MARKER) < 0) {
                 continue;
             }
 
-            byte[] modified = rewriteFont(original, scale, fileName);
+            byte[] modified = rewriteFont(original, scale, availableFile);
             if (modified == null) {
                 return;
             }
@@ -91,12 +95,17 @@ public class MultiPackResourceManagerMixin {
         if (providers == null) {
             return;
         }
-        for (JsonElement element : providers) {
+        for (int i = providers.size() - 1; i >= 0; i--) {
+            JsonElement element = providers.get(i);
             if (!element.isJsonObject()) {
                 continue;
             }
             JsonObject provider = element.getAsJsonObject();
             if (!"ttf".equals(stringOrEmpty(provider, "type"))) {
+                continue;
+            }
+            if (fileName == null) {
+                providers.remove(i);
                 continue;
             }
             provider.addProperty("file", "minecraft:" + fileName);
@@ -110,12 +119,17 @@ public class MultiPackResourceManagerMixin {
         if (providers == null) {
             return;
         }
-        for (JsonElement element : providers) {
+        for (int i = providers.size() - 1; i >= 0; i--) {
+            JsonElement element = providers.get(i);
             if (!element.isJsonObject()) {
                 continue;
             }
             JsonObject provider = element.getAsJsonObject();
             if (!"caxton".equals(stringOrEmpty(provider, "type"))) {
+                continue;
+            }
+            if (fileName == null) {
+                providers.remove(i);
                 continue;
             }
             for (String style : CAXTON_STYLES) {

@@ -72,7 +72,8 @@ scripts/verify-artifacts.sh 26.3     # one version
 The script checks:
 
 - the expected jar exists for every loader;
-- Caxton is embedded in the jar;
+- Caxton is embedded in the jar (on 1.21.1 the jar instead must not contain Caxton or font
+  binaries, and must contain the 9 font previews plus `assets/smooththai/downloads.json`);
 - the compiled `Constants.class` targets the expected Java version;
 - the project builds with the expected layout.
 
@@ -99,6 +100,22 @@ The artifact is `maven.modrinth:k8iIgzXE:<caxton_version>-<LOADER>`. The
 Fabric and NeoForge bundle Caxton through the loaders' normal nested-jar
 mechanisms. Forge 1.20.1 resolves the jar from Maven and copies it into
 `META-INF/jarjar` during `processResources`; no binary is committed.
+
+### On-demand downloads (1.21.1)
+
+The 1.21.1 build is small: it bundles 9 PNG font previews
+(`assets/smooththai/textures/font_preview/`) and a manifest
+(`assets/smooththai/downloads.json` with SHA-256 checksums), but no `.ttf` fonts and no
+Caxton jar. Fonts and Caxton are fetched at runtime from this repository's `main` branch:
+
+- fonts: `shared/resources/assets/minecraft/font/<id>.ttf` → saved under
+  `config/smooththai/fonts/` (plus a Caxton `.ttf.json` metadata file);
+- Caxton: `dist/caxton/caxton-<version>-<LOADER>.jar` → saved under `mods/` (a restart is
+  required before Caxton loads).
+
+The Caxton jars in `dist/caxton/` are the upstream Modrinth artifacts and **must be committed
+and pushed to `main`** for the download URLs to work. After changing a font binary or the
+Caxton version, regenerate the sizes and checksums in `downloads.json`.
 
 ## README tables
 

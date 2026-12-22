@@ -1,5 +1,6 @@
 package com.smooththai.fabric;
 
+import com.smooththai.client.SmoothThaiConfigScreen;
 import com.terraformersmc.modmenu.api.ConfigScreenFactory;
 import com.terraformersmc.modmenu.api.ModMenuApi;
 
@@ -10,6 +11,6 @@ public class SmoothThaiModMenu implements ModMenuApi {
 
     @Override
     public ConfigScreenFactory<?> getModConfigScreenFactory() {
-        return parent -> new SmoothThaiConfigScreen(parent);
+        return SmoothThaiConfigScreen::new;
     }
 }
