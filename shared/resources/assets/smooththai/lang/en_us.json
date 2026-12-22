@@ -6,6 +6,8 @@
     "options.smooththai.group": "Thai Font",
     "options.smooththai.page": "SmoothThai",
     "options.smooththai.title": "SmoothThai",
+    "options.smooththai.options_button": "SmoothThai...",
+    "options.smooththai.options_button.tooltip": "Thai fonts and Caxton settings",
     "options.smooththai.font.noto_sans_thai": "Noto Sans Thai",
     "options.smooththai.font.sarabun": "Sarabun",
     "options.smooththai.font.prompt": "Prompt",
