@@ -16,6 +16,9 @@ minecraft {
     runs {
         client {
             workingDirectory = layout.projectDirectory.dir('runs/client')
+            // Remap the mixin refmap (SRG) back to official mappings in the dev runtime.
+            property 'mixin.env.remapRefMap', 'true'
+            property 'mixin.env.refMapRemappingFile', "${buildDir}/createSrgToMcp/output.srg"
             mods {
                 create(mod_id) {
                     source sourceSets.main
@@ -24,6 +27,8 @@ minecraft {
         }
         server {
             workingDirectory = layout.projectDirectory.dir('runs/server')
+            property 'mixin.env.remapRefMap', 'true'
+            property 'mixin.env.refMapRemappingFile', "${buildDir}/createSrgToMcp/output.srg"
             mods {
                 create(mod_id) {
                     source sourceSets.main

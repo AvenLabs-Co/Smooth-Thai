@@ -265,6 +265,9 @@ public class SmoothThaiConfigScreen extends Screen {
 
     @Override
     public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+        // 1.20.1 Screen.render does not call renderBackground itself; paint the backdrop and the
+        // font rows first, otherwise the previous screen stays in the framebuffer.
+        this.renderBackground(guiGraphics);
         layoutWidgets();
         super.render(guiGraphics, mouseX, mouseY, partialTick);
         guiGraphics.drawCenteredString(this.font, this.title, this.width / 2, 10, 0xFFFFFF);

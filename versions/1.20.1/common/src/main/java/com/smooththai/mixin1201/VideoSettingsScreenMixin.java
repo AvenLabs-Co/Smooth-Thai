@@ -35,10 +35,10 @@ public abstract class VideoSettingsScreenMixin {
         OptionInstance<Integer> fontOption = new OptionInstance<>(
                 "options.smooththai.font_selection",
                 OptionInstance.noTooltip(),
-                (caption, value) -> caption.copy()
-                        .append(Component.literal(": "))
-                        .append(SmoothThaiConfig.fontName(SmoothThaiConfig.FONTS.get(
-                                Math.max(0, Math.min(SmoothThaiConfig.FONTS.size() - 1, value))))),
+                // 1.20.1 CycleButton already prefixes the value with the caption ("Thai Font: "),
+                // so return only the font name here.
+                (caption, value) -> SmoothThaiConfig.fontName(SmoothThaiConfig.FONTS.get(
+                        Math.max(0, Math.min(SmoothThaiConfig.FONTS.size() - 1, value)))),
                 new OptionInstance.Enum<>(fontIndices, Codec.INT),
                 initialFont,
                 value -> selectFont(SmoothThaiConfig.FONTS.get(
@@ -49,7 +49,7 @@ public abstract class VideoSettingsScreenMixin {
         OptionInstance<Integer> fontScale = new OptionInstance<>(
                 "options.smooththai.font_scale",
                 OptionInstance.noTooltip(),
-                (caption, value) -> Component.literal(value + "%"),
+                (caption, value) -> caption.copy().append(Component.literal(": " + value + "%")),
                 new OptionInstance.IntRange(
                         (int) Math.round(SmoothThaiConfig.MIN_FONT_SCALE * 100.0),
                         (int) Math.round(SmoothThaiConfig.MAX_FONT_SCALE * 100.0)),
@@ -67,6 +67,11 @@ public abstract class VideoSettingsScreenMixin {
         }
         String previous = SmoothThaiConfig.getFont();
         SmoothThaiConfig.setFont(id);
+        if (FontRepository.isInstalled(id)) {
+            // Already downloaded: downloadAsync() would complete without scheduling a reload.
+            reload();
+            return;
+        }
         FontRepository.downloadAsync(id).whenComplete((ok, error) -> {
             if (!Boolean.TRUE.equals(ok) && id.equals(SmoothThaiConfig.getFont())) {
                 SmoothThaiConfig.setFont(previous);
