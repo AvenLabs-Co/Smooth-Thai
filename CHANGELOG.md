@@ -2,6 +2,10 @@
 
 All notable changes to SmoothThai are recorded here.
 
+## 0.1.5
+
+- Before the game starts, download Caxton in a small Minecraft-styled window if it is missing, then ask for a restart so it loads (Fabric, Forge and NeoForge; skipped on macOS and headless). The in-game installer remains as a fallback.
+
 ## 0.1.4
 
 - Add your own fonts: drop `.ttf` files into `config/smooththai/fonts/user/`, press Refresh in the SmoothThai settings, and pick them from the list (1.20.1 and 1.21.1).

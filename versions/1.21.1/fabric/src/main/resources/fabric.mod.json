@@ -10,6 +10,7 @@
     "icon": "smooththai.png",
     "environment": "client",
     "entrypoints": {
+        "preLaunch": ["com.smooththai.fabric.SmoothThaiPreLaunch"],
         "main": ["com.smooththai.fabric.SmoothThaiFabric"],
         "client": ["com.smooththai.fabric.SmoothThaiFabricClient"],
         "modmenu": ["com.smooththai.fabric.SmoothThaiModMenu"],
