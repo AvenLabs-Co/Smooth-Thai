@@ -38,7 +38,7 @@ jobs:
           ./gradlew --no-daemon clean build
 
       - name: Verify artifacts
-        run: scripts/verify-artifacts.sh ${{ matrix.version }}
+        run: bash scripts/verify-artifacts.sh ${{ matrix.version }}
 
   readme:
     name: README tables
