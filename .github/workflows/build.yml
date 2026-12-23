@@ -51,7 +51,8 @@ jobs:
         run: |
           mkdir -p dist
           find "versions/${{ matrix.version }}" -path '*/build/libs/SmoothThai-*.jar' \
-            ! -name '*-sources.jar' ! -name '*-javadoc.jar' -exec cp {} dist/ \;
+            ! -name '*-sources.jar' ! -name '*-javadoc.jar' ! -name '*-common-*.jar' \
+            -exec cp {} dist/ \;
           ls -l dist
 
       - name: Upload jars
@@ -107,6 +108,11 @@ jobs:
           echo "Release ${tag} (${title})"
           ls -l dist
           if gh release view "$tag" >/dev/null 2>&1; then
+            for asset in $(gh release view "$tag" --json assets -q '.assets[].name'); do
+              case "$asset" in
+                *-common-*.jar) gh release delete-asset "$tag" "$asset" -y ;;
+              esac
+            done
             gh release upload "$tag" dist/*.jar --clobber
             gh release edit "$tag" --title "$title" --notes-file "$notes"
           else
