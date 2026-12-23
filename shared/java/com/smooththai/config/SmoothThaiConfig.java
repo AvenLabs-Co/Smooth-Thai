@@ -55,6 +55,26 @@ public final class SmoothThaiConfig {
         boolean isAvailable(String fileName);
     }
 
+    /** Fonts the player added by hand; supplied by the client layer that owns the fonts folder. */
+    public interface UserFonts {
+        boolean exists(String id);
+
+        String displayName(String id);
+    }
+
+    public static final String USER_FONT_PREFIX = "user_";
+    private static volatile UserFonts userFonts;
+
+    public static synchronized void setUserFonts(UserFonts fonts) {
+        userFonts = fonts;
+        // A saved user font id can only be validated once the hook exists, so re-read the file.
+        loaded = false;
+    }
+
+    public static boolean isUserFont(String id) {
+        return id != null && id.startsWith(USER_FONT_PREFIX);
+    }
+
     public static void setFontAvailability(FontAvailability availability) {
         fontAvailability = availability != null ? availability : fileName -> true;
     }
@@ -100,7 +120,7 @@ public final class SmoothThaiConfig {
     /** Index of the selected font in {@link #FONTS}; drives the Sodium integer option. */
     public static synchronized int getFontIndex() {
         ensureLoaded();
-        return FONTS.indexOf(font);
+        return Math.max(0, FONTS.indexOf(font));
     }
 
     public static synchronized void setFontIndex(int index) {
@@ -114,6 +134,10 @@ public final class SmoothThaiConfig {
 
     /** Localised display name of a bundled font id. */
     public static Component fontName(String id) {
+        UserFonts custom = userFonts;
+        if (isUserFont(id) && custom != null) {
+            return Component.literal(custom.displayName(id));
+        }
         return Component.translatable("options.smooththai.font." + id);
     }
 
@@ -135,6 +159,10 @@ public final class SmoothThaiConfig {
     }
 
     private static String normalizeFont(String id) {
+        UserFonts custom = userFonts;
+        if (isUserFont(id) && custom != null && custom.exists(id)) {
+            return id;
+        }
         return id != null && FONTS.contains(id) ? id : DEFAULT_FONT;
     }
 

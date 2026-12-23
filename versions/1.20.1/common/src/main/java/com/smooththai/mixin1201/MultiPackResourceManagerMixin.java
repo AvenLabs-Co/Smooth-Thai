@@ -6,6 +6,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.smooththai.Constants;
 import com.smooththai.client.FontRepository;
+import com.smooththai.client.UserFonts;
 import com.smooththai.config.SmoothThaiConfig;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.MultiPackResourceManager;
@@ -126,7 +127,10 @@ public class MultiPackResourceManagerMixin {
      * at the same size on 1.20.1 (for Noto Sans Thai this is 1511 / 1000 = 1.511).
      */
     private static double stbFontFactor() {
-        Path file = FontRepository.fontFile(SmoothThaiConfig.getFont());
+        String selected = SmoothThaiConfig.getFont();
+        Path file = SmoothThaiConfig.isUserFont(selected)
+                ? UserFonts.INSTANCE.file(selected)
+                : FontRepository.fontFile(selected);
         if (file == null) {
             return 1.0;
         }

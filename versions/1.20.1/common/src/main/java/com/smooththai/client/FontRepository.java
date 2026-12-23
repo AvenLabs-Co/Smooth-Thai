@@ -105,6 +105,9 @@ public final class FontRepository {
             return false;
         }
         String id = fileName.substring(0, fileName.length() - ".ttf".length());
+        if (SmoothThaiConfig.isUserFont(id)) {
+            return UserFonts.INSTANCE.exists(id);
+        }
         return entry(id) != null && isInstalled(id);
     }
 
@@ -250,6 +253,10 @@ public final class FontRepository {
             return null;
         }
 
+        if (SmoothThaiConfig.isUserFont(id)) {
+            return userResource(id, meta);
+        }
+
         // Only the selected font is served. This keeps a stale/unselected font from being loaded
         // and lets the shared mixin's availability check and the served resources agree.
         if (!id.equals(SmoothThaiConfig.getFont()) || !isInstalled(id)) {
@@ -262,17 +269,41 @@ public final class FontRepository {
         return new Resource(LocalFontPack.INSTANCE, () -> Files.newInputStream(file));
     }
 
+    private static Resource userResource(String id, boolean meta) {
+        if (!id.equals(SmoothThaiConfig.getFont())) {
+            return null;
+        }
+        Path file = UserFonts.INSTANCE.file(id);
+        if (file == null || !Files.isRegularFile(file)) {
+            return null;
+        }
+        if (meta) {
+            byte[] json = DownloadManifest.get().caxtonTechJson().getBytes(java.nio.charset.StandardCharsets.UTF_8);
+            return new Resource(LocalFontPack.INSTANCE, () -> new java.io.ByteArrayInputStream(json));
+        }
+        return new Resource(LocalFontPack.INSTANCE, () -> Files.newInputStream(file));
+    }
+
     /**
      * Local resources under a resource-manager directory path, for list operations. Only the
      * selected font is included (see {@link #localResource(ResourceLocation)}).
      */
     public static Map<ResourceLocation, Resource> localResources(String directory) {
         String selected = SmoothThaiConfig.getFont();
+        Map<ResourceLocation, Resource> result = new LinkedHashMap<>();
+        String dir = directory.endsWith("/") ? directory.substring(0, directory.length() - 1) : directory;
+        if (SmoothThaiConfig.isUserFont(selected)) {
+            if ("font".equals(dir)) {
+                addUser(result, "font/" + selected + ".ttf", selected, false);
+            } else if ("textures/font".equals(dir) || "textures".equals(dir)) {
+                addUser(result, "textures/font/" + selected + ".ttf", selected, false);
+                addUser(result, "textures/font/" + selected + ".ttf.json", selected, true);
+            }
+            return result;
+        }
         if (!isInstalled(selected)) {
             return Map.of();
         }
-        Map<ResourceLocation, Resource> result = new LinkedHashMap<>();
-        String dir = directory.endsWith("/") ? directory.substring(0, directory.length() - 1) : directory;
         if ("font".equals(dir)) {
             addResource(result, "font/" + selected + ".ttf", fontFile(selected));
         } else if ("textures/font".equals(dir)) {
@@ -283,6 +314,13 @@ public final class FontRepository {
             addResource(result, "textures/font/" + selected + ".ttf.json", metaFile(selected));
         }
         return result;
+    }
+
+    private static void addUser(Map<ResourceLocation, Resource> result, String path, String id, boolean meta) {
+        Resource resource = userResource(id, meta);
+        if (resource != null) {
+            result.put(new ResourceLocation("minecraft", path), resource);
+        }
     }
 
     private static void addResource(Map<ResourceLocation, Resource> result, String path, Path file) {

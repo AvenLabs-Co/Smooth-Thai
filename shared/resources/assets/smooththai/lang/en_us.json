@@ -37,5 +37,10 @@
     "message.smooththai.caxton_failed.title": "SmoothThai",
     "message.smooththai.caxton_failed": "Could not download Caxton. Open SmoothThai's settings to retry.",
     "message.smooththai.font_failed.title": "SmoothThai",
-    "message.smooththai.font_failed": "Could not download the selected Thai font. Open SmoothThai's settings to retry."
+    "message.smooththai.font_failed": "Could not download the selected Thai font. Open SmoothThai's settings to retry.",
+    "options.smooththai.user_fonts.open": "Open Fonts Folder",
+    "options.smooththai.user_fonts.tooltip": "Drop your own .ttf files into this folder, then press Refresh.",
+    "options.smooththai.user_fonts.refresh": "Refresh Fonts",
+    "options.smooththai.user_fonts.refresh.tooltip": "Rescan the folder after adding or removing .ttf files.",
+    "options.smooththai.user_fonts.badge": "Your font"
 }

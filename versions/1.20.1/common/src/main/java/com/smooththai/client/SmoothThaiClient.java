@@ -19,6 +19,7 @@ public final class SmoothThaiClient {
         // Only the 1.21.1 build has on-demand fonts; tell the shared default.json mixin how to
         // check whether the selected font has been downloaded into this game directory.
         SmoothThaiConfig.setFontAvailability(FontRepository::isFileNameInstalled);
+        SmoothThaiConfig.setUserFonts(UserFonts.INSTANCE);
     }
 
     public static PlatformAdapter platform() {

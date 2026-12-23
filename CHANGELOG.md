@@ -4,6 +4,8 @@ All notable changes to SmoothThai are recorded here.
 
 ## 0.1.3
 
+- Add your own fonts: drop `.ttf` files into `config/smooththai/fonts/user/`, press Refresh in the SmoothThai settings, and pick them from the list (1.20.1 and 1.21.1).
+- Settings screen: open-fonts-folder and refresh buttons, and fix a double resource reload when closing the screen after changing the font or size.
 - Bundle nine selectable Thai fonts — Noto Sans Thai, Sarabun, Prompt, Kanit, IBM Plex Sans Thai, Mitr, Mali, K2D, and Niramit — each subset to the glyphs the game uses.
 - Add a Thai Font picker and a Thai Font Size slider to the Video Settings screen (1.21.1).
 - Expose the font and size options in the Sodium / Reese's Sodium Options config page and the ModMenu config screen.

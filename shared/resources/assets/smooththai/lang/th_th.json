@@ -37,5 +37,10 @@
     "message.smooththai.caxton_failed.title": "SmoothThai",
     "message.smooththai.caxton_failed": "ดาวน์โหลด Caxton ไม่สำเร็จ — เปิดการตั้งค่า SmoothThai เพื่อลองอีกครั้ง",
     "message.smooththai.font_failed.title": "SmoothThai",
-    "message.smooththai.font_failed": "ดาวน์โหลดฟอนต์ไทยไม่สำเร็จ — เปิดการตั้งค่า SmoothThai เพื่อลองอีกครั้ง"
+    "message.smooththai.font_failed": "ดาวน์โหลดฟอนต์ไทยไม่สำเร็จ — เปิดการตั้งค่า SmoothThai เพื่อลองอีกครั้ง",
+    "options.smooththai.user_fonts.open": "เปิดโฟลเดอร์ฟอนต์",
+    "options.smooththai.user_fonts.tooltip": "นำไฟล์ .ttf ของคุณใส่ในโฟลเดอร์นี้ แล้วกดรีเฟรช",
+    "options.smooththai.user_fonts.refresh": "รีเฟรชฟอนต์",
+    "options.smooththai.user_fonts.refresh.tooltip": "สแกนโฟลเดอร์ใหม่หลังเพิ่มหรือลบไฟล์ .ttf",
+    "options.smooththai.user_fonts.badge": "ฟอนต์ของคุณ"
 }
