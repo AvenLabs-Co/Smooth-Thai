@@ -21,5 +21,7 @@
    git push origin v0.1.2+26.3
    ```
 
-6. Upload the jars from `versions/<mc>/<loader>/build/libs/` to the release.
-   Fabric and NeoForge jars include Caxton; no separate download is needed.
+6. Releases are published automatically by `.github/workflows/build.yml` on every push to `main`: each successful build uploads its Fabric and NeoForge jars to the release tagged `v<mod version>+<minecraft version>` (creating it if missing, or replacing the existing assets). The jars from `versions/<mc>/<loader>/build/libs/` can still be uploaded manually if needed.
+   Fabric and NeoForge jars include Caxton for 1.20.1 and 1.21.1; no separate download is needed.
+
+> Note: Minecraft 26.3 is temporarily paused in CI; its build job is excluded from the matrix in `.github/workflows/build.yml`.

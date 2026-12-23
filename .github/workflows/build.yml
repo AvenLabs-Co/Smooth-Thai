@@ -5,6 +5,14 @@ on:
     branches:
       - main
   pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
   build:
@@ -13,13 +21,12 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
+        # Minecraft 26.3 is temporarily paused from CI builds.
         include:
           - version: "1.20.1"
             java: "21"
           - version: "1.21.1"
             java: "21"
-          - version: "26.3"
-            java: "25"
 
     steps:
       - uses: actions/checkout@v4
@@ -39,6 +46,75 @@ jobs:
 
       - name: Verify artifacts
         run: bash scripts/verify-artifacts.sh ${{ matrix.version }}
+
+      - name: Collect release jars
+        run: |
+          mkdir -p dist
+          find "versions/${{ matrix.version }}" -path '*/build/libs/SmoothThai-*.jar' \
+            ! -name '*-sources.jar' ! -name '*-javadoc.jar' -exec cp {} dist/ \;
+          ls -l dist
+
+      - name: Upload jars
+        uses: actions/upload-artifact@v4
+        with:
+          name: jars-${{ matrix.version }}
+          path: dist/*.jar
+          if-no-files-found: error
+
+  release:
+    name: Release ${{ matrix.version }}
+    needs: build
+    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ["1.20.1", "1.21.1"]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download jars
+        uses: actions/download-artifact@v4
+        with:
+          name: jars-${{ matrix.version }}
+          path: dist
+
+      - name: Create or update GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MC_VERSION: ${{ matrix.version }}
+        run: |
+          set -euo pipefail
+          props="versions/${MC_VERSION}/gradle.properties"
+          version="$(sed -n 's/^version=//p' "$props" | head -n1)"
+          mod_name="$(sed -n 's/^mod_name=//p' "$props" | head -n1)"
+          tag="v${version}+${MC_VERSION}"
+          title="${mod_name} ${version} for MC ${MC_VERSION}"
+
+          notes="$(mktemp)"
+          awk -v ver="$version" '
+            $0 == "## " ver { found = 1; next }
+            found && /^## / { exit }
+            found { print }
+          ' CHANGELOG.md > "$notes"
+          if [ ! -s "$notes" ]; then
+            echo "${mod_name} ${version} for Minecraft ${MC_VERSION}." > "$notes"
+          fi
+
+          echo "Release ${tag} (${title})"
+          ls -l dist
+          if gh release view "$tag" >/dev/null 2>&1; then
+            gh release upload "$tag" dist/*.jar --clobber
+            gh release edit "$tag" --title "$title" --notes-file "$notes"
+          else
+            gh release create "$tag" dist/*.jar \
+              --target "$GITHUB_SHA" \
+              --title "$title" \
+              --notes-file "$notes"
+          fi
 
   readme:
     name: README tables
